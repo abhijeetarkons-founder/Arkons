@@ -12,3 +12,8 @@ next-env.d.ts
 # Unredacted client screenshots (show client campaign names). Keep these local only;
 # the anonymised versions in public/work are what the site uses.
 brand-source/work/
+
+# Files Next.js generates while loading or compiling its config
+*.next.config.*
+next.config.compiled.*
+next.config.*.compiled.*

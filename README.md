@@ -7,6 +7,18 @@ Next.js, TypeScript, Tailwind CSS. Typeface: General Sans (Indian Type Foundry, 
     npm run build
     npm run start
 
+## Hosting on Hostinger (or any host with an older glibc)
+
+Next.js's native compiler needs glibc 2.30, which some build servers lack. The project is set up so this does not matter:
+
+- `next.config.mjs` is plain JavaScript, so nothing has to be compiled before the build starts.
+- `@next/swc-wasm-nodejs` (pinned to the same version as `next`) is installed, and `scripts/prepare-swc-wasm.mjs` runs after `npm install` to put it where Next.js looks, so no compiler is downloaded during the build.
+- `npm run build` uses webpack (`next build --webpack`), which works with the WebAssembly compiler. Turbopack does not; `npm run build:turbo` is there for machines with a modern glibc.
+
+When upgrading Next.js, upgrade `@next/swc-wasm-nodejs` to the exact same version.
+
+Hostinger settings: Node.js 22.x, build command `npm run build`, start command `npm start`. Add the environment variables listed under "Before launch".
+
 ## Pages
 
 Home, Who We Are, About Us, Services, eight service pages, Contact Us (call back form), Consultation (consultation request form), Privacy Policy, Terms & Conditions. Old URLs (`/solutions`, `/approach`, earlier service slugs) redirect permanently.

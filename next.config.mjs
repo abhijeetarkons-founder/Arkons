@@ -1,18 +1,22 @@
-import type { NextConfig } from "next";
+// Plain JavaScript on purpose: a TypeScript config has to be compiled by Next's native
+// SWC binary before the build starts, which fails on hosts with an older glibc.
 
-const config: NextConfig = {
+/** @type {[string, string][]} Old URLs and where they moved. */
+const moved = [
+  ["/solutions", "/services"],
+  ["/approach", "/who-we-are"],
+  ["/services/performance-advertising", "/services/google-ads"],
+  ["/services/social-creative-strategy", "/services/ad-creative-strategy"],
+  ["/services/marketing-audits", "/services/marketing-audit"],
+  ["/services/reporting-dashboards", "/services/reporting-analytics"],
+  ["/services/crm-automation", "/services/crm-integrations"],
+];
+
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
   async redirects() {
-    const moved: [string, string][] = [
-      ["/solutions", "/services"],
-      ["/approach", "/who-we-are"],
-      ["/services/performance-advertising", "/services/google-ads"],
-      ["/services/social-creative-strategy", "/services/ad-creative-strategy"],
-      ["/services/marketing-audits", "/services/marketing-audit"],
-      ["/services/reporting-dashboards", "/services/reporting-analytics"],
-      ["/services/crm-automation", "/services/crm-integrations"],
-    ];
     return moved.map(([source, destination]) => ({ source, destination, permanent: true }));
   },
   async headers() {
@@ -31,4 +35,4 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default nextConfig;

@@ -1,0 +1,14 @@
+node_modules
+.next
+.data
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+
+# Local tool settings
+.claude/settings.local.json
+
+# Unredacted client screenshots (show client campaign names). Keep these local only;
+# the anonymised versions in public/work are what the site uses.
+brand-source/work/

@@ -1,0 +1,39 @@
+# Arkons website
+
+Next.js, TypeScript, Tailwind CSS. Typeface: General Sans (Indian Type Foundry, ITF Free Font License, in `public/fonts`).
+
+    npm install
+    npm run dev        # http://localhost:3000
+    npm run build
+    npm run start
+
+## Pages
+
+Home, Who We Are, About Us, Services, eight service pages, Contact Us (call back form), Consultation (consultation request form), Privacy Policy, Terms & Conditions. Old URLs (`/solutions`, `/approach`, earlier service slugs) redirect permanently.
+
+## Before launch
+
+1. **Founder and business details:** fill in `src/lib/site.ts`: founder name, contact email, phone, address, social URLs, legal entity. Until then they show as marked placeholders.
+2. **Selected work:** add the business challenge in `src/lib/content.ts` (`work.challenge`) once confirmed. It stays hidden while null.
+3. **Database (done):** Supabase project "Arkons Website" (Mumbai, ref `xzalwhblzyeduhzvhpkp`) has the `leads` table and the token-protected `submit_lead` / `record_lead_delivery` functions (`supabase/migrations/`). Locally the values are in `.env.local`. **When deploying, copy `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `LEADS_INGEST_TOKEN` from `.env.local` into your host's environment settings.** Alternatively set `SUPABASE_SERVICE_ROLE_KEY` (the secret key) and the site writes to the table directly. Without either, production refuses submissions with a clear error instead of losing them. View leads in the Supabase dashboard under Table Editor → `leads`.
+4. **Email:** verify a sending domain in Resend and set `RESEND_API_KEY`, `LEADS_FROM_EMAIL`, `LEADS_NOTIFY_EMAIL`.
+5. **CRM:** set `CRM_WEBHOOK_URL` and `CRM_WEBHOOK_SECRET`. Payload: `{ "type": "lead.created", "data": { formType, name, email, ... } }`, signed with `X-Arkons-Signature: sha256=HMAC_SHA256(secret, timestamp + "." + body)` and `X-Arkons-Timestamp`.
+6. **Calendar:** if you use Calendly, Cal.com or a Google booking page, set `NEXT_PUBLIC_BOOKING_URL`. The Consultation page then offers it next to the request form.
+7. **Analytics:** set `NEXT_PUBLIC_GTM_ID` (or `NEXT_PUBLIC_GA4_ID` without GTM) and `NEXT_PUBLIC_META_PIXEL_ID`. A consent banner appears once any ID is set.
+8. **Domain:** set `NEXT_PUBLIC_SITE_URL`.
+9. **Legal:** have the Privacy Policy, Terms and the form consent wording reviewed, and fill in the bracketed fields.
+
+Email, CRM and Meta delivery are **not configured or tested against live services**. Until they are, leads are only stored.
+
+## Events
+
+`cta_click`, `form_start`, `form_error`, `generate_lead` (once per accepted lead, with `event_id`, and `form` = `contact` or `consultation`).
+
+## Editing
+
+- Copy, services, ecosystem stages, selected work: `src/lib/content.ts`
+- Form fields, options and consent text: `src/lib/lead-schema.ts`
+- Colours, type scale and spacing: `src/app/globals.css`
+- Signature graphics: `src/components/graphics.tsx` (funnel, service diagrams, comparison) and `src/components/ecosystem.tsx`
+- Logo: replace the artwork in `brand-source/` and run `node scripts/prepare-brand-assets.mjs`
+- Founder photo and screenshots: replace the files in `brand-source/` and run `node scripts/prepare-work-assets.mjs` (adjust the redaction boxes if the screenshots change)

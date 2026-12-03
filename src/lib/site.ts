@@ -22,10 +22,10 @@ export const site = {
   },
   legalEntity: null as string | null,
   social: {
-    linkedin: null as string | null,
-    instagram: null as string | null,
-    facebook: null as string | null,
-    youtube: null as string | null,
+    linkedin: "https://www.linkedin.com/in/arkons-india-355282438/" as string | null,
+    instagram: "https://www.instagram.com/arkons.official/" as string | null,
+    facebook: "https://www.facebook.com/share/1edUtyn4cr/" as string | null,
+    youtube: "https://www.youtube.com/@Arkons-Official" as string | null,
   },
   /** A real scheduling link (Calendly, Cal.com, Google Calendar booking page). Leave null until one exists. */
   bookingUrl: (process.env.NEXT_PUBLIC_BOOKING_URL || null) as string | null,

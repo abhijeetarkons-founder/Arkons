@@ -32,19 +32,7 @@ console.log("lockup", meta.width, meta.height);
 await sharp(trimmed).resize({ width: 900 }).webp({ quality: 92, alphaQuality: 95 }).toFile(`${OUT}/arkons-logo.webp`);
 await sharp(trimmed).resize({ width: 900 }).png({ compressionLevel: 9 }).toFile(`${OUT}/arkons-logo.png`);
 
-// App icon: crop the official icon to its frame.
-const frame = { left: 79, top: 75, width: 1094, height: 1077 };
-const size = 512;
-const mask = Buffer.from(`<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="86"/></svg>`);
-const icon = await sharp(`${SRC}/icon-logo.png`)
-  .flatten({ background: "#000" })
-  .extract(frame)
-  .resize(size, size, { fit: "contain", background: "#000" })
-  .composite([{ input: mask, blend: "dest-in" }])
-  .png()
-  .toBuffer();
-await sharp(icon).resize(192).png().toFile("src/app/icon.png");
-await sharp(icon).flatten({ background: "#05080F" }).resize(180).png().toFile("src/app/apple-icon.png");
+// Site icons (favicon, Google, phones) are built from the circle logo by scripts/prepare-icons.mjs.
 
 // Social sharing image, the full lockup on its own black field.
 const og = await sharp(`${SRC}/full-wordmark-logo.png`).resize({ width: 1200 }).toBuffer();

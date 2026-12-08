@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { LoaderCircle, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { z } from "zod";
@@ -30,6 +31,7 @@ function newId() {
 
 /** Shared state, validation and submission for both lead forms. */
 function useLeadForm(type: FormType) {
+  const router = useRouter();
   const [v, setV] = useState<Values>(EMPTY[type]);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
@@ -128,11 +130,9 @@ function useLeadForm(type: FormType) {
         return;
       }
       if (!data.duplicate || retrying.current) trackLead(submissionId.current, { form: type, services: (v.services as string[]).join(",") });
+      // Keep the button locked while the Thank You page loads, so it cannot be sent twice
       setStatus("done");
-      requestAnimationFrame(() => {
-        root.current?.querySelector<HTMLElement>("h2, h3")?.focus({ preventScroll: true });
-        root.current?.scrollIntoView({ block: "start" });
-      });
+      router.push(`/${type}/thank-you`);
     } catch {
       setStatus("idle");
       retrying.current = true;
@@ -244,30 +244,15 @@ function Footer({ f, label }: { f: F; label: string }) {
           </p>
         )}
       </div>
-      <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={f.status === "sending"}>
-        {f.status === "sending" ? <><LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> Sending</> : label}
+      <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={f.status !== "idle"}>
+        {f.status === "sending" ? <><LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> Sending</> : f.status === "done" ? <><LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> Sent</> : label}
       </button>
     </>
   );
 }
 
-function Done({ f, title, body }: { f: F; title: string; body: string }) {
-  return (
-    <div ref={f.root} className="rounded-3xl bg-grey p-8 sm:p-12">
-      <svg viewBox="0 0 40 36" className="w-10" aria-hidden="true"><path d="M20 0 40 36H0Z" fill="#007BFF" /></svg>
-      <h2 tabIndex={-1} className="h2 mt-6 outline-none">{title}</h2>
-      <p className="lede mt-4 max-w-[48ch] text-muted">{body}</p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/" className="btn btn-line">Back to Homepage</Link>
-        <Link href="/services" className="btn btn-line">Explore Our Services</Link>
-      </div>
-    </div>
-  );
-}
-
 export function ContactForm() {
   const f = useLeadForm("contact");
-  if (f.status === "done") return <Done f={f} title="Thank you. We'll be in touch." body="Your details have reached us. We will call you back to understand your business and how Arkons can help." />;
   return (
     <div ref={f.root} id="contact-form">
       <form noValidate onSubmit={f.onSubmit} className="grid gap-6">
@@ -299,8 +284,6 @@ export function ConsultationForm() {
   const f = useLeadForm("consultation");
   const [min, setMin] = useState("");
   useEffect(() => setMin(new Date().toISOString().slice(0, 10)), []);
-  if (f.status === "done")
-    return <Done f={f} title="Consultation requested." body="We have your request and preferred time. We will contact you to confirm the slot. Nothing is booked until we confirm it with you." />;
   return (
     <div ref={f.root} id="consultation-form">
       <form noValidate onSubmit={f.onSubmit} className="grid gap-6">

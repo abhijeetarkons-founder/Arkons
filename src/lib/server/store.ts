@@ -10,12 +10,34 @@ export type SaveResult = "saved" | "duplicate";
  *  - SUPABASE_PUBLISHABLE_KEY + LEADS_INGEST_TOKEN: calls the submit_lead / record_lead_delivery
  *    functions, which refuse any call without the ingest token. The table itself stays closed.
  */
+/** True only for a key that can write to the table: a secret key, or a legacy service_role JWT. */
+function isSecretKey(key: string) {
+  if (key.startsWith("sb_secret_")) return true;
+  if (key.startsWith("sb_")) return false; // sb_publishable_ and anything else public
+  try {
+    const payload = JSON.parse(Buffer.from(key.split(".")[1] ?? "", "base64url").toString("utf8"));
+    return payload?.role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
+let warned = false;
+
 function supabase() {
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  // Values pasted into hosting dashboards often pick up spaces or quotes
+  const env = (name: string) => process.env[name]?.trim().replace(/^["']|["']$/g, "") || undefined;
+  const url = env("SUPABASE_URL")?.replace(/\/$/, "");
   if (!url) return null;
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const publishable = process.env.SUPABASE_PUBLISHABLE_KEY;
-  const token = process.env.LEADS_INGEST_TOKEN;
+  let secret = env("SUPABASE_SERVICE_ROLE_KEY");
+  const publishable = env("SUPABASE_PUBLISHABLE_KEY");
+  const token = env("LEADS_INGEST_TOKEN");
+  if (secret && !isSecretKey(secret)) {
+    // A public key here would be refused by the table, so fall back to the token-protected functions
+    if (!warned) console.warn("[leads] SUPABASE_SERVICE_ROLE_KEY does not hold a secret key; ignoring it and using SUPABASE_PUBLISHABLE_KEY + LEADS_INGEST_TOKEN.");
+    warned = true;
+    secret = undefined;
+  }
   const headers = (key: string) => ({
     apikey: key,
     // New keys (sb_…) go in apikey only; legacy JWT keys also need Authorization.

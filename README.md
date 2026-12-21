@@ -41,6 +41,14 @@ Email, CRM and Meta delivery are **not configured or tested against live service
 
 `cta_click`, `form_start`, `form_error`, `generate_lead` (once per accepted lead, with `event_id`, and `form` = `contact` or `consultation`).
 
+## Leads spreadsheet
+
+Supabase copies every new, changed or deleted lead to the Google Sheet "Arkons Website Leads" through `google-sheet/Code.gs`, deployed as an Apps Script web app. An hourly job re-sends the last 3 days in case a message was missed. The copy is one way: edit leads in Supabase, not in the sheet.
+
+- To re-send everything, run `select private.sync_leads_to_sheet('-infinity');` in the Supabase SQL editor.
+- After changing `Code.gs`, use Deploy > Manage deployments > Edit > New version, so the web app address stays the same.
+- Setup is described at the top of `supabase/migrations/0003_leads_to_google_sheet.sql`.
+
 ## Editing
 
 - Copy, services, ecosystem stages, selected work: `src/lib/content.ts`

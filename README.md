@@ -43,10 +43,14 @@ Email, CRM and Meta delivery are **not configured or tested against live service
 
 ## Leads spreadsheet
 
-Supabase copies every new, changed or deleted lead to the Google Sheet "Arkons Website Leads" through `google-sheet/Code.gs`, deployed as an Apps Script web app. An hourly job re-sends the last 3 days in case a message was missed. The copy is one way: edit leads in Supabase, not in the sheet.
+The Google Sheet "Arkons Website Leads" and the Supabase `leads` table stay in step both ways through `google-sheet/Code.gs`, deployed as an Apps Script web app.
 
+- Supabase to sheet: every new, changed or deleted lead is sent at once. The script also fetches the last 7 days of leads every hour, in case a message was missed.
+- Sheet to Supabase: edits to name, email, phone, company, website, services, referral_source, message, challenge, preferred_date, preferred_time and status are saved. Invalid values are undone, and other columns are put back.
+- Deleting a row in the sheet does not delete the lead in Supabase. Columns to the right of `fbclid` are free for notes and are not saved.
+- To replace the token the sheet uses, run `select private.connect_leads_sheet(project_url, publishable_key);`.
 - To re-send everything, run `select private.sync_leads_to_sheet('-infinity');` in the Supabase SQL editor.
-- After changing `Code.gs`, use Deploy > Manage deployments > Edit > New version, so the web app address stays the same.
+- After changing `Code.gs`, use Deploy > Manage deployments > Edit > New version, so the web app address stays the same. Run `setup` again if the triggers or formatting changed.
 - Setup is described at the top of `supabase/migrations/0003_leads_to_google_sheet.sql`.
 
 ## Editing

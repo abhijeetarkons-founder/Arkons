@@ -47,6 +47,7 @@ The Google Sheet "Arkons Website Leads" and the Supabase `leads` table stay in s
 
 - Supabase to sheet: every new, changed or deleted lead is sent at once. The script also fetches the last 7 days of leads every hour, in case a message was missed.
 - Sheet to Supabase: edits to name, email, phone, company, website, services, referral_source, message, challenge, preferred_date, preferred_time and status are saved. Invalid values are undone, and other columns are put back.
+- New leads: the script emails an alert to arkons.in.contact@gmail.com (reply goes to the lead) and sends the lead a branded reply from arkons.in.official@gmail.com, worded for the contact or consultation form. Each lead is emailed once; leads older than a day are never emailed, and one address gets at most one reply every 6 hours. If the reply is not sent, the alert says why.
 - Deleting a row in the sheet does not delete the lead in Supabase. Columns to the right of `fbclid` are free for notes and are not saved.
 - To replace the token the sheet uses, run `select private.connect_leads_sheet(project_url, publishable_key);`.
 - To re-send everything, run `select private.sync_leads_to_sheet('-infinity');` in the Supabase SQL editor.

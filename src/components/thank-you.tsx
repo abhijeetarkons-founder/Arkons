@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
 import { ContactDetails } from "./footer";
 import { Chevrons } from "./sections";
 
@@ -20,6 +20,19 @@ export function ThankYou({ label, title, body, steps }: Props) {
           <p className="label mt-8 text-deep">{label}</p>
           <h1 id="thanks-h" className="h1 mt-5 max-w-[16ch]">{title}</h1>
           <p className="lede mt-6 max-w-[50ch] text-muted">{body}</p>
+
+          <div role="note" className="mt-10 flex max-w-[56ch] gap-4 rounded-2xl border-2 border-blue bg-tint p-6 sm:p-7">
+            <MailCheck size={26} className="mt-0.5 shrink-0 text-deep" aria-hidden="true" />
+            <div>
+              <h2 className="text-lg font-medium tracking-tight">Check your email, including Spam</h2>
+              <p className="mt-2 text-muted">
+                We have sent a confirmation to the email address you gave us, from <strong className="font-medium text-navy">arkons.in.contact@gmail.com</strong>. If it is not in your inbox within a few minutes, please check your <strong className="font-medium text-navy">Spam</strong> or <strong className="font-medium text-navy">Promotions</strong> folder.
+              </p>
+              <p className="mt-3 text-muted">
+                If you find it there, mark it as <strong className="font-medium text-navy">Not spam</strong> so our next emails reach your inbox.
+              </p>
+            </div>
+          </div>
 
           <h2 className="label mt-14 text-faint">What happens next</h2>
           <ol className="mt-6 grid gap-7">

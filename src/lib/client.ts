@@ -2,7 +2,7 @@ import type { Touch } from "./lead-schema";
 
 /* ---------- Attribution ---------- */
 
-const KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"] as const;
+const KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "fbclid"] as const;
 const FIRST = "arkons.first-touch";
 const LAST = "arkons.last-touch";
 const MAX_AGE = 90 * 24 * 3600 * 1000;

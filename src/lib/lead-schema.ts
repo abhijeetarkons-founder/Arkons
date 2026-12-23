@@ -81,6 +81,7 @@ const touch = z.object({
   utm_term: utm,
   utm_content: utm,
   gclid: utm,
+  gbraid: utm,
   fbclid: utm,
   landing_page: z.string().max(2000).optional(),
   referrer: z.string().max(2000).optional(),

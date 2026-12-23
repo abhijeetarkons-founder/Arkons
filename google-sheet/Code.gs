@@ -11,7 +11,7 @@ const COLUMNS = [
   'id', 'submission_id', 'dedupe_key', 'form_type', 'submitted_at', 'name', 'email', 'phone', 'phone_country',
   'company', 'website', 'services', 'referral_source', 'message', 'challenge', 'preferred_date', 'preferred_time',
   'consent', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'landing_page', 'page_url',
-  'attribution', 'delivery', 'status', 'gclid', 'fbclid',
+  'attribution', 'delivery', 'status', 'gclid', 'fbclid', 'gbraid',
 ];
 const EDITABLE = [
   'name', 'email', 'phone', 'company', 'website', 'services', 'referral_source',
